@@ -1,0 +1,336 @@
+<div class="reservations-container">
+    <!-- Fond animé avec motif de terrain -->
+    <div class="field-background"></div>
+
+    <div class="reservations-content">
+        <!-- En-tête -->
+        <div class="page-header">
+            <div class="header-wrapper">
+                <svg class="header-icon" viewBox="0 0 24 24" fill="none">
+                    <path
+                        d="M9 2a1 1 0 011-1h4a1 1 0 011 1v1h3a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h3V2z"
+                        stroke="currentColor" stroke-width="2" />
+                    <path d="M9 6h6M9 10h6M9 14h3" stroke="currentColor" stroke-width="2" />
+                </svg>
+                <div class="header-text">
+                    <h2>Mes Réservations</h2>
+                    <p>Gérez vos billets réservés</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Message vide -->
+        <div *ngIf="reservations.length === 0" class="empty-state">
+            <svg viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" />
+                <path d="M8 12h8M12 8v8" stroke="currentColor" stroke-width="2" opacity="0.5" />
+            </svg>
+            <h3>Aucune réservation</h3>
+            <p>Vous n'avez pas encore réservé de billets</p>
+        </div>
+
+        <!-- Liste des réservations -->
+        <div class="reservations-list">
+            <div class="reservation-card" *ngFor="let r of reservations">
+                <div class="card-icon">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5" />
+                        <path d="M12 2L14.5 8.5L21 9L16 14.5L17.5 21L12 17.5L6.5 21L8 14.5L3 9L9.5 8.5L12 2Z"
+                            fill="currentColor" />
+                    </svg>
+                </div>
+
+                <div class="card-content">
+                    <h3 class="event-name">{{ r.eventName }}</h3>
+
+                    <div class="reservation-details">
+                        <div class="detail-item">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <path
+                                    d="M20 10V6a2 2 0 00-2-2H6a2 2 0 00-2 2v4m0 4v4a2 2 0 002 2h12a2 2 0 002-2v-4M2 12h20"
+                                    stroke="currentColor" stroke-width="2" />
+                            </svg>
+                            <span>{{ r.numberOfTickets }} billet(s)</span>
+                        </div>
+
+                        <div class="detail-item price-item">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <line x1="12" y1="1" x2="12" y2="23" stroke="currentColor" stroke-width="2" />
+                                <path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" stroke="currentColor"
+                                    stroke-width="2" />
+                            </svg>
+                            <span class="price">{{ r.totalPrice }} MAD</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn-payment" (click)="goToPayment(r)">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <rect x="1" y="4" width="22" height="16" rx="2" stroke="currentColor" stroke-width="2" />
+                        <line x1="1" y1="10" x2="23" y2="10" stroke="currentColor" stroke-width="2" />
+                    </svg>
+                    Payer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    :root {
+        --primary-green: #00b140;
+        --primary-dark: #008030;
+        --accent-blue: #0066cc;
+        --bg-dark: #0a0f1a;
+        --bg-card: #131b2e;
+        --text-light: #ffffff;
+        --text-gray: #a0aec0;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    .reservations-container {
+        min-height: 100vh;
+        background: linear-gradient(135deg, var(--bg-dark) 0%, #1a2332 100%);
+        padding: 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .field-background {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background:
+            repeating-linear-gradient(90deg, transparent, transparent 80px, rgba(0, 177, 64, 0.03) 80px, rgba(0, 177, 64, 0.03) 85px),
+            repeating-linear-gradient(0deg, transparent, transparent 80px, rgba(0, 177, 64, 0.03) 80px, rgba(0, 177, 64, 0.03) 85px);
+        opacity: 0.3;
+        animation: slideField 20s linear infinite;
+    }
+
+    @keyframes slideField {
+        0% {
+            transform: translate(0, 0);
+        }
+
+        100% {
+            transform: translate(85px, 85px);
+        }
+    }
+
+    .reservations-content {
+        position: relative;
+        z-index: 10;
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .page-header {
+        margin-bottom: 3rem;
+    }
+
+    .header-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+
+    .header-icon {
+        width: 56px;
+        height: 56px;
+        color: var(--primary-green);
+        filter: drop-shadow(0 0 15px rgba(0, 177, 64, 0.5));
+    }
+
+    .header-text h2 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--text-light);
+        margin-bottom: 0.25rem;
+        letter-spacing: -0.5px;
+    }
+
+    .header-text p {
+        color: var(--text-gray);
+        font-size: 1rem;
+    }
+
+    .empty-state {
+        background: var(--bg-card);
+        border: 2px dashed rgba(0, 177, 64, 0.3);
+        border-radius: 20px;
+        padding: 4rem 2rem;
+        text-align: center;
+    }
+
+    .empty-state svg {
+        width: 64px;
+        height: 64px;
+        color: var(--text-gray);
+        margin-bottom: 1.5rem;
+        opacity: 0.5;
+    }
+
+    .empty-state h3 {
+        font-size: 1.5rem;
+        color: var(--text-light);
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-state p {
+        color: var(--text-gray);
+        font-size: 1rem;
+    }
+
+    .reservations-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .reservation-card {
+        background: var(--bg-card);
+        border-radius: 20px;
+        padding: 2rem;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .reservation-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--primary-green), var(--accent-blue));
+    }
+
+    .reservation-card:hover {
+        transform: translateX(5px);
+        box-shadow: 0 15px 50px rgba(0, 177, 64, 0.2);
+    }
+
+    .card-icon {
+        width: 56px;
+        height: 56px;
+        background: linear-gradient(135deg, var(--primary-green), var(--primary-dark));
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        box-shadow: 0 4px 15px rgba(0, 177, 64, 0.3);
+    }
+
+    .card-icon svg {
+        width: 32px;
+        height: 32px;
+        color: white;
+    }
+
+    .card-content {
+        flex: 1;
+    }
+
+    .event-name {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-light);
+        margin-bottom: 1rem;
+    }
+
+    .reservation-details {
+        display: flex;
+        gap: 2rem;
+    }
+
+    .detail-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--text-gray);
+        font-size: 0.95rem;
+    }
+
+    .detail-item svg {
+        width: 18px;
+        height: 18px;
+        color: var(--primary-green);
+    }
+
+    .price-item .price {
+        color: var(--primary-green);
+        font-weight: 700;
+        font-size: 1.1rem;
+    }
+
+    .btn-payment {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.875rem 1.75rem;
+        background: linear-gradient(135deg, var(--primary-green), var(--primary-dark));
+        color: var(--text-light);
+        border: none;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(0, 177, 64, 0.3);
+        flex-shrink: 0;
+    }
+
+    .btn-payment svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .btn-payment:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 25px rgba(0, 177, 64, 0.4);
+    }
+
+    @media (max-width: 768px) {
+        .reservations-container {
+            padding: 1.5rem 1rem;
+        }
+
+        .header-text h2 {
+            font-size: 2rem;
+        }
+
+        .reservation-card {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 1.5rem;
+        }
+
+        .card-icon {
+            align-self: center;
+        }
+
+        .reservation-details {
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .btn-payment {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>

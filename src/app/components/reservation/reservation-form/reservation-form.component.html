@@ -1,0 +1,380 @@
+<div class="reservation-container">
+    <!-- Fond animé avec motif de terrain -->
+    <div class="field-background"></div>
+
+    <div class="reservation-card">
+        <!-- En-tête -->
+        <div class="card-header">
+            <div class="icon-wrapper">
+                <svg class="header-icon" viewBox="0 0 24 24" fill="none">
+                    <path
+                        d="M9 2a1 1 0 011-1h4a1 1 0 011 1v1h3a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h3V2z"
+                        stroke="currentColor" stroke-width="2" />
+                    <path d="M9 6h6M9 10h6M9 14h6" stroke="currentColor" stroke-width="2" />
+                </svg>
+            </div>
+            <div class="header-text">
+                <h2>Réserver des billets</h2>
+                <p>Sécurisez vos places pour le match</p>
+            </div>
+        </div>
+
+        <!-- Formulaire de réservation -->
+        <div class="reservation-form">
+            <div class="form-group">
+                <label for="tickets">
+                    <svg class="label-icon" viewBox="0 0 24 24" fill="none">
+                        <path d="M20 10V6a2 2 0 00-2-2H6a2 2 0 00-2 2v4m0 4v4a2 2 0 002 2h12a2 2 0 002-2v-4M2 12h20"
+                            stroke="currentColor" stroke-width="2" />
+                        <circle cx="12" cy="12" r="2" fill="currentColor" />
+                    </svg>
+                    Nombre de billets
+                </label>
+                <div class="input-wrapper">
+                    <button class="quantity-btn" (click)="tickets = tickets > 1 ? tickets - 1 : 1">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <line x1="5" y1="12" x2="19" y2="12" stroke="currentColor" stroke-width="2" />
+                        </svg>
+                    </button>
+                    <input type="number" id="tickets" [(ngModel)]="tickets" min="1" />
+                    <button class="quantity-btn" (click)="tickets = tickets + 1">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <line x1="12" y1="5" x2="12" y2="19" stroke="currentColor" stroke-width="2" />
+                            <line x1="5" y1="12" x2="19" y2="12" stroke="currentColor" stroke-width="2" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Résumé du prix -->
+            <div class="price-summary">
+                <div class="summary-row">
+                    <span>Prix unitaire</span>
+                    <span class="price">{{ price }} €</span>
+                </div>
+                <div class="summary-row">
+                    <span>Quantité</span>
+                    <span class="quantity-badge">{{ tickets }}</span>
+                </div>
+                <div class="divider"></div>
+                <div class="summary-row total">
+                    <span>Total à payer</span>
+                    <span class="total-price">{{ tickets * price }} €</span>
+                </div>
+            </div>
+
+            <!-- Bouton de confirmation -->
+            <button class="btn-confirm" (click)="reserve()">
+                <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2" />
+                </svg>
+                Confirmer la réservation
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+    :root {
+        --primary-green: #00b140;
+        --primary-dark: #008030;
+        --accent-blue: #0066cc;
+        --bg-dark: #0a0f1a;
+        --bg-card: #131b2e;
+        --text-light: #ffffff;
+        --text-gray: #a0aec0;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    .reservation-container {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, var(--bg-dark) 0%, #1a2332 100%);
+        padding: 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .field-background {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background:
+            repeating-linear-gradient(90deg, transparent, transparent 80px, rgba(0, 177, 64, 0.03) 80px, rgba(0, 177, 64, 0.03) 85px),
+            repeating-linear-gradient(0deg, transparent, transparent 80px, rgba(0, 177, 64, 0.03) 80px, rgba(0, 177, 64, 0.03) 85px);
+        opacity: 0.3;
+        animation: slideField 20s linear infinite;
+    }
+
+    @keyframes slideField {
+        0% {
+            transform: translate(0, 0);
+        }
+
+        100% {
+            transform: translate(85px, 85px);
+        }
+    }
+
+    .reservation-card {
+        background: var(--bg-card);
+        border-radius: 24px;
+        padding: 3rem;
+        width: 100%;
+        max-width: 500px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(0, 177, 64, 0.1);
+        position: relative;
+        z-index: 10;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .reservation-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--primary-green), var(--accent-blue), var(--primary-green));
+        border-radius: 24px 24px 0 0;
+        background-size: 200% 100%;
+        animation: shimmer 3s linear infinite;
+    }
+
+    @keyframes shimmer {
+        0% {
+            background-position: -200% center;
+        }
+
+        100% {
+            background-position: 200% center;
+        }
+    }
+
+    .card-header {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        margin-bottom: 2.5rem;
+    }
+
+    .icon-wrapper {
+        width: 64px;
+        height: 64px;
+        background: linear-gradient(135deg, var(--primary-green), var(--primary-dark));
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 15px rgba(0, 177, 64, 0.3);
+    }
+
+    .header-icon {
+        width: 36px;
+        height: 36px;
+        color: white;
+    }
+
+    .header-text h2 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--text-light);
+        margin-bottom: 0.25rem;
+    }
+
+    .header-text p {
+        color: var(--text-gray);
+        font-size: 0.95rem;
+    }
+
+    .reservation-form {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+    }
+
+    .form-group label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--text-light);
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+        font-size: 0.95rem;
+    }
+
+    .label-icon {
+        width: 20px;
+        height: 20px;
+        color: var(--primary-green);
+    }
+
+    .input-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        background: rgba(255, 255, 255, 0.05);
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 0.5rem;
+    }
+
+    .quantity-btn {
+        width: 40px;
+        height: 40px;
+        background: rgba(0, 177, 64, 0.15);
+        border: 1px solid rgba(0, 177, 64, 0.3);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        color: var(--primary-green);
+    }
+
+    .quantity-btn:hover {
+        background: rgba(0, 177, 64, 0.25);
+        transform: scale(1.05);
+    }
+
+    .quantity-btn svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .input-wrapper input {
+        flex: 1;
+        background: transparent;
+        border: none;
+        color: var(--text-light);
+        font-size: 1.5rem;
+        font-weight: 700;
+        text-align: center;
+        outline: none;
+    }
+
+    .input-wrapper input::-webkit-inner-spin-button,
+    .input-wrapper input::-webkit-outer-spin-button {
+        display: none;
+    }
+
+    .price-summary {
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 16px;
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: var(--text-light);
+    }
+
+    .summary-row span:first-child {
+        color: var(--text-gray);
+        font-size: 0.95rem;
+    }
+
+    .price {
+        font-weight: 600;
+        color: var(--text-light);
+    }
+
+    .quantity-badge {
+        background: rgba(0, 177, 64, 0.2);
+        color: var(--primary-green);
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-weight: 600;
+    }
+
+    .divider {
+        height: 1px;
+        background: rgba(255, 255, 255, 0.1);
+        margin: 0.5rem 0;
+    }
+
+    .summary-row.total {
+        font-size: 1.1rem;
+        font-weight: 700;
+    }
+
+    .total-price {
+        font-size: 2rem;
+        color: var(--primary-green);
+        font-weight: 700;
+    }
+
+    .btn-confirm {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        padding: 1.25rem 2rem;
+        background: linear-gradient(135deg, var(--primary-green), var(--primary-dark));
+        color: var(--text-light);
+        border: none;
+        border-radius: 12px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(0, 177, 64, 0.3);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btn-confirm svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    .btn-confirm::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        transition: left 0.5s ease;
+    }
+
+    .btn-confirm:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 25px rgba(0, 177, 64, 0.4);
+    }
+
+    .btn-confirm:hover::before {
+        left: 100%;
+    }
+
+    @media (max-width: 640px) {
+        .reservation-card {
+            padding: 2rem 1.5rem;
+        }
+
+        .card-header {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .header-text h2 {
+            font-size: 1.5rem;
+        }
+    }
+</style>

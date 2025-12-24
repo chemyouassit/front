@@ -1,0 +1,417 @@
+<div class="event-list-container">
+    <!-- En-tête -->
+    <header class="page-header">
+        <div class="header-content">
+            <div class="title-wrapper">
+                <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="4" width="18" height="16" rx="2" />
+                    <line x="3" y="10" x2="21" y2="10" />
+                </svg>
+                <h1>Événements Football</h1>
+            </div>
+
+            <button class="btn-create" *ngIf="userRole === 'ORGANIZER'" (click)="createEvent()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="8" x2="12" y2="16" />
+                    <line x1="8" y1="12" x2="16" y2="12" />
+                </svg>
+                Créer un événement
+            </button>
+        </div>
+    </header>
+
+    <!-- Aucun événement -->
+    <div *ngIf="events.length === 0" class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <circle cx="12" cy="16" r="1.5" fill="currentColor" />
+        </svg>
+        <p>Aucun événement pour le moment</p>
+        <span>Les prochains matchs apparaîtront ici</span>
+    </div>
+
+    <!-- Liste des événements -->
+    <div class="events-grid">
+        <article class="event-card" *ngFor="let event of events">
+            <header class="card-header">
+                <h2 style="color: #0f172a;">{{ event.name }}</h2>
+                <span class="badge">Match</span>
+            </header>
+
+            <div class="card-body">
+                <p class="description" *ngIf="event.description">{{ event.description }}</p>
+
+                <div class="info-grid" style="color: #0f172a;">
+                    <div class="info-item" style="color: #1e293b;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" />
+                            <circle cx="12" cy="9" r="2" />
+                        </svg>
+                        <div style="color: #0f172a;">
+                            <strong style="color: #0f172a;">{{ event.stadium }}</strong><br>
+                            <span>{{ event.city }}</span>
+                        </div>
+                    </div>
+
+                    <div class="info-item" style="color: #0f172a;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="4" width="18" height="18" rx="2" />
+                            <line x1="16" y1="2" x2="16" y2="6" />
+                            <line x1="8" y1="2" x2="8" y2="6" />
+                            <line x1="3" y1="10" x2="21" y2="10" />
+                        </svg>
+                        <div>{{ event.eventDate | date:'fullDate' }} à {{ event.eventDate | date:'shortTime' }}</div>
+                    </div>
+
+                    <div class="info-item price" style="color: #0f172a;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="1" x2="12" y2="23" />
+                            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                        </svg>
+                        <strong>{{ event.ticketPrice | currency:'EUR' }}</strong>
+                    </div>
+                </div>
+
+                <div class="teams">
+                    <h3>Équipes participantes</h3>
+                    <div class="team-list">
+                        <div class="team" *ngFor="let p of event.participants">
+                            <span class="emoji">{{ p.teamType === 'HOME' ? '🏠' : '✈️' }}</span>
+                            <strong>{{ p.teamName }}</strong>
+                            <span class="type">{{ p.teamType === 'HOME' ? 'Domicile' : 'Extérieur' }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="card-actions" *ngIf="userRole === 'ORGANIZER'">
+                <button class="btn-edit" (click)="editEvent(event)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                        <path d="M18.5 2.5a2.12 2.12 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                    </svg>
+                    Modifier
+                </button>
+                <button class="btn-delete" (click)="deleteEvent(event.id!)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3 6 5 6 21 6" />
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                    </svg>
+                    Supprimer
+                </button>
+            </footer>
+            <footer class="card-actions" *ngIf="userRole === 'USER'">
+                <button class="btn-reserve" (click)="reserveEvent(event)">
+                    🎟️ Réserver
+                </button>
+            </footer>
+
+        </article>
+    </div>
+</div>
+
+<style>
+    .btn-reserve {
+        background: #00b140;
+        color: white;
+        border: none;
+        border-radius: 0.75rem;
+        padding: 0.75rem;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .btn-reserve:hover {
+        background: #009030;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        background: #0f172a;
+        color: #f1f5f9;
+        line-height: 1.6;
+    }
+
+    .event-list-container {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+        min-height: 100vh;
+    }
+
+    /* En-tête */
+    .page-header {
+        margin-bottom: 3rem;
+    }
+
+    .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+    }
+
+    .title-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .header-icon {
+        width: 40px;
+        height: 40px;
+        color: #00b140;
+    }
+
+    h1 {
+        font-size: 2.25rem;
+        font-weight: 700;
+        color: #ffffff;
+    }
+
+    .btn-create {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem 1.5rem;
+        background: #00b140;
+        color: white;
+        border: none;
+        border-radius: 0.75rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .btn-create:hover {
+        background: #009030;
+        transform: translateY(-2px);
+    }
+
+    .btn-create svg {
+        width: 20px;
+        height: 20px;
+        stroke: white;
+    }
+
+    /* État vide */
+    .empty-state {
+        text-align: center;
+        padding: 5rem 2rem;
+        color: #94a3b8;
+    }
+
+    .empty-state svg {
+        width: 80px;
+        height: 80px;
+        margin-bottom: 1.5rem;
+        stroke: #94a3b8;
+        opacity: 0.6;
+    }
+
+    .empty-state p {
+        font-size: 1.25rem;
+        font-weight: 500;
+        color: #cbd5e1;
+        margin-bottom: 0.5rem;
+    }
+
+    /* Grille */
+    .events-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+        gap: 2rem;
+    }
+
+    /* Carte */
+    .event-card {
+        background: #1e293b;
+        border-radius: 1rem;
+        overflow: hidden;
+        border: 1px solid #334155;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        transition: all 0.3s ease;
+        color: #f1f5f9;
+        /* Force le texte en clair */
+    }
+
+    .event-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .card-header {
+        padding: 1.5rem 1.5rem 1rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+    }
+
+    .card-header h2 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #ffffff;
+    }
+
+    .badge {
+        background: #00b140;
+        color: white;
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 0.35rem 0.85rem;
+        border-radius: 999px;
+    }
+
+    .card-body {
+        padding: 0 1.5rem 1.5rem;
+        color: #e2e8f0;
+    }
+
+    .description {
+        color: #cbd5e1;
+        margin-bottom: 1.5rem;
+        font-size: 0.95rem;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .info-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        font-size: 0.95rem;
+        color: #e2e8f0;
+    }
+
+    .info-item svg {
+        width: 20px;
+        height: 20px;
+        stroke: #00b140;
+        flex-shrink: 0;
+        margin-top: 2px;
+    }
+
+    .info-item strong {
+        color: #ffffff;
+    }
+
+    .info-item.price strong {
+        font-size: 1.5rem;
+        color: #00b140;
+        font-weight: 700;
+    }
+
+    .teams h3 {
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: #ffffff;
+        margin-bottom: 0.75rem;
+    }
+
+    .team-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .team {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.75rem 1rem;
+        background: rgba(0, 177, 64, 0.15);
+        border-radius: 0.75rem;
+        border: 1px solid rgba(0, 177, 64, 0.3);
+    }
+
+    .team strong {
+        flex: 1;
+        color: #ffffff;
+        font-weight: 600;
+    }
+
+    .team .type {
+        font-size: 0.85rem;
+        color: #cbd5e1;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 0.25rem 0.75rem;
+        border-radius: 0.5rem;
+    }
+
+    /* Actions */
+    .card-actions {
+        display: flex;
+        gap: 1rem;
+        padding: 1rem 1.5rem;
+        border-top: 1px solid #334155;
+        background: rgba(0, 0, 0, 0.3);
+    }
+
+    .card-actions button {
+        flex: 1;
+        padding: 0.75rem;
+        border-radius: 0.75rem;
+        border: none;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .btn-edit {
+        background: rgba(59, 130, 246, 0.2);
+        color: #93c5fd;
+        border: 1px solid rgba(59, 130, 246, 0.4);
+    }
+
+    .btn-edit:hover {
+        background: rgba(59, 130, 246, 0.3);
+    }
+
+    .btn-delete {
+        background: rgba(239, 68, 68, 0.2);
+        color: #fca5a5;
+        border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .btn-delete:hover {
+        background: rgba(239, 68, 68, 0.3);
+    }
+
+    .card-actions svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    @media (max-width: 768px) {
+        .header-content {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .events-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
